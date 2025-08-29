@@ -39,7 +39,13 @@ _RENDER = {
 _TEMPLATE = """\
 {loads}
 
-package(default_visibility = ["//visibility:public"])
+package(default_visibility = ["//visibility:public"], default_package_metadata = ["//:package_metadata"])
+
+package_metadata(
+    name = "package_metadata",
+    purl = "{purl}",
+    visibility = ["//visibility:public"],
+)
 
 {fn}(
 {kwargs}
@@ -50,6 +56,8 @@ def generate_whl_library_build_bazel(
         *,
         annotation = None,
         default_python_version = None,
+        pypi_name = None,
+        pypi_version = None,
         **kwargs):
     """Generate a BUILD file for an unzipped Wheel
 
@@ -100,6 +108,7 @@ def generate_whl_library_build_bazel(
 
     loads.extend([
         """load("@rules_python//python/private/pypi:whl_library_targets.bzl", "{}")""".format(fn),
+        'load("@package_metadata//rules:package_metadata.bzl", "package_metadata")',
     ])
 
     additional_content = []
@@ -114,6 +123,13 @@ def generate_whl_library_build_bazel(
     if default_python_version:
         kwargs["default_python_version"] = default_python_version
 
+    if pypi_name:
+        purl = "pkg:pypi/" + pypi_name
+        if pypi_version:
+            purl += "@" + pypi_version
+    else:
+        purl = "pkg:generic/" + kwargs.get("name")
+
     contents = "\n".join(
         [
             _TEMPLATE.format(
@@ -123,6 +139,7 @@ def generate_whl_library_build_bazel(
                     "{} = {},".format(k, _RENDER.get(k, repr)(v))
                     for k, v in sorted(kwargs.items())
                 ])),
+                purl = purl,
             ),
         ] + additional_content,
     )

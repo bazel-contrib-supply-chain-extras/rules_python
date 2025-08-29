@@ -434,6 +434,7 @@ def _whl_library_impl(rctx):
             data_exclude = rctx.attr.pip_data_exclude,
             group_deps = rctx.attr.group_deps,
             group_name = rctx.attr.group_name,
+            requirement = rctx.attr.requirement,
         )
     else:
         target_platforms = rctx.attr.experimental_target_platforms or []
@@ -493,6 +494,8 @@ def _whl_library_impl(rctx):
             )
             entry_points[entry_point_without_py] = entry_point_script_name
 
+        pypi_name = metadata["name"]
+        pypi_version = metadata["version"]
         build_file_contents = generate_whl_library_build_bazel(
             name = whl_path.basename,
             sdist_filename = sdist_filename,
@@ -507,9 +510,11 @@ def _whl_library_impl(rctx):
             data_exclude = rctx.attr.pip_data_exclude,
             group_deps = rctx.attr.group_deps,
             group_name = rctx.attr.group_name,
+            pypi_name = pypi_name,
+            pypi_version = pypi_version,
             tags = [
-                "pypi_name={}".format(metadata["name"]),
-                "pypi_version={}".format(metadata["version"]),
+                "pypi_name={}".format(pypi_name),
+                "pypi_version={}".format(pypi_version),
             ],
         )
 
