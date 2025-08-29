@@ -128,7 +128,7 @@ def generate_whl_library_build_bazel(
         if pypi_version:
             purl += "@" + pypi_version
     else:
-        fail("no pypi name")
+        purl = "pkg:generic/" + kwargs.get("name")
 
     contents = "\n".join(
         [
